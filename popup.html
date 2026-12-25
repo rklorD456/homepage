@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daymark</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-shell">
+    <header class="popup-header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">Daymark</span>
+      </div>
+      <button id="open-dashboard-btn" class="header-btn" type="button" title="Open Daymark dashboard">
+        Open Tab
+      </button>
+    </header>
+
+    <section class="card pomo-card" aria-label="Pomodoro Timer">
+      <div class="pomo-top">
+        <button id="pomo-mode-btn" class="mode-pill" type="button" title="Switch mode when paused">Focus</button>
+        <span id="pomo-sessions" class="sessions-pill">● 0</span>
+      </div>
+
+      <div id="pomo-display" class="pomo-time">25:00</div>
+
+      <div class="progress-track">
+        <div id="pomo-progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="pomo-controls">
+        <button id="pomo-play-btn" class="btn-primary" type="button">Start</button>
+        <button id="pomo-reset-btn" class="btn-icon" type="button" title="Reset timer" aria-label="Reset timer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button id="pomo-sound-btn" class="btn-icon" type="button" title="Toggle chime" aria-label="Toggle sound">
+          <svg id="pomo-sound-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+      </div>
+      <div id="pomo-hint" class="pomo-hint" hidden></div>
+    </section>
+
+    <section class="zen-row" aria-label="Focus Modes">
+      <button id="zen-minimal-btn" class="zen-btn" type="button">Minimal Zen</button>
+      <button id="zen-full-btn" class="zen-btn" type="button">Full Focus</button>
+    </section>
+
+    <section class="card prayer-card" aria-label="Next Prayer">
+      <div class="prayer-info">
+        <span class="prayer-icon" aria-hidden="true">☾</span>
+        <div>
+          <div id="prayer-name" class="prayer-name">Prayer</div>
+          <div id="prayer-countdown" class="prayer-countdown">--:--:--</div>
+        </div>
+      </div>
+      <div class="prayer-actions">
+        <button id="stop-adhan-btn" class="btn-danger" type="button" hidden>إيقاف الأذان</button>
+        <button id="dua-now-btn" class="btn-subtle" type="button" title="Send a dhikr notification">ذكر</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="popup.js" defer></script>
+</body>
+</html>

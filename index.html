@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daymark — New Tab</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%23818cf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f8fafc'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Dynamic Background Engine -->
+  <div id="bg-layer" aria-hidden="true">
+    <div id="bg-gradient" class="bg-gradient-canvas"></div>
+    <img id="bg-photo" class="bg-photo-img" alt="" decoding="async" />
+    <div class="bg-scrim"></div>
+    <div class="bg-grain"></div>
+  </div>
+
+  <!-- Main Dashboard Grid -->
+  <div id="app-shell">
+    <!-- TOP HEADER -->
+    <header class="top-bar">
+      <div class="top-left">
+        <button id="bg-studio-btn" class="glass-pill glass-pill-interactive header-chip" type="button" title="Customize background & appearance">
+          <span id="bg-active-dot" class="bg-swatch-dot"></span>
+          <span id="bg-active-label">Aurora Borealis</span>
+        </button>
+        <button id="zen-minimal-toggle" class="glass-pill glass-pill-interactive icon-btn" type="button" title="Enable Minimal Zen Mode (Z)" aria-label="Toggle Minimal Zen Mode" aria-pressed="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/></svg>
+        </button>
+        <button id="zen-full-toggle" class="glass-pill glass-pill-interactive icon-btn" type="button" title="Enable Full Zen Mode (Shift+Z)" aria-label="Toggle Full Zen Mode" aria-pressed="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+        <button id="lang-toggle-btn" class="glass-pill glass-pill-interactive header-chip" type="button" style="padding:0 10px;font-weight:700;font-size:0.74rem;" title="Switch language (English / العربية)">AR</button>
+        <button id="cmd-open-btn" class="glass-pill glass-pill-interactive icon-btn" type="button" title="Command Palette (Ctrl+K)" aria-label="Open Command Palette">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button id="setup-btn" class="glass-pill glass-pill-interactive icon-btn" type="button" title="Brave / Chromium New Tab Setup" aria-label="Browser New Tab Setup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+      </div>
+
+      <!-- Integrated Pomodoro Focus Timer -->
+      <div class="top-center">
+        <div class="glass-pill pomodoro-pill" id="pomodoro-widget" role="region" aria-label="Pomodoro Focus Timer">
+          <div class="pomo-ring-wrap" aria-hidden="true">
+            <svg class="pomo-ring-svg" viewBox="0 0 32 32">
+              <circle class="pomo-ring-bg" cx="16" cy="16" r="12.5" />
+              <circle id="pomo-ring-fg" class="pomo-ring-fg" cx="16" cy="16" r="12.5" stroke-dasharray="78.54" stroke-dashoffset="0" />
+            </svg>
+          </div>
+          <button id="pomo-mode-btn" class="pomo-mode-btn" type="button" title="Switch timer mode (Focus / Short Break / Long Break)">Focus</button>
+          <span id="pomo-display" class="pomo-time">25:00</span>
+          <div class="pomo-actions">
+            <button id="pomo-play-btn" class="pomo-btn pomo-btn-play" type="button" title="Start / Pause timer (P)" aria-label="Start or pause Pomodoro timer">
+              <svg id="pomo-play-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+            <button id="pomo-reset-btn" class="pomo-btn" type="button" title="Reset timer" aria-label="Reset Pomodoro timer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+            <button id="pomo-sound-btn" class="pomo-btn" type="button" title="Toggle completion chime" aria-label="Toggle sound">
+              <svg id="pomo-sound-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+            <button id="pomo-settings-btn" class="pomo-btn" type="button" title="Pomodoro timer settings & divider" aria-label="Pomodoro settings">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            </button>
+          </div>
+          <span id="pomo-sessions" class="pomo-sessions" title="Focus sessions completed today">● 0</span>
+          <button id="pomo-exit-zen-btn" class="pomo-exit-zen-btn" type="button" title="Exit Zen Mode (Z)">Exit Zen Mode</button>
+          <div class="pomo-progress-track"><div id="pomo-progress-fill" class="pomo-progress-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- Live Prayer Times & Weather Widgets -->
+      <div class="top-right">
+        <button id="prayer-toggle-btn" class="glass-pill glass-pill-interactive prayer-pill" type="button" title="View daily prayer times & countdown">
+          <svg class="prayer-pill-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <div class="prayer-meta">
+            <span id="prayer-next-name" class="prayer-next-name">Prayer</span>
+            <span id="prayer-next-countdown" class="prayer-next-countdown">--:--:--</span>
+          </div>
+        </button>
+        <button id="weather-toggle-btn" class="glass-pill glass-pill-interactive weather-pill" type="button" title="View weather details & change location">
+          <div class="weather-main">
+            <span id="weather-icon" aria-hidden="true"></span>
+            <span id="weather-temp" class="weather-temp">--°</span>
+          </div>
+          <div class="weather-meta">
+            <span id="weather-city" class="weather-city">Locating…</span>
+            <span id="weather-cond" class="weather-cond">Open-Meteo</span>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- CENTER HERO STAGE -->
+    <main class="center-stage">
+      <!-- Dynamic Time Engine -->
+      <section class="clock-block" aria-label="Clock and Date">
+        <div class="clock-row">
+          <div id="clock-main" class="clock-digits">00:00</div>
+          <div class="clock-side">
+            <span id="clock-seconds" class="clock-seconds">:00</span>
+            <div class="clock-ampm-row">
+              <span id="clock-ampm" class="clock-ampm">AM</span>
+              <button id="clock-format-btn" class="format-toggle-btn" type="button" title="Toggle 12-hour / 24-hour clock">12H</button>
+            </div>
+          </div>
+        </div>
+        <div id="date-display" class="date-display">Loading date…</div>
+      </section>
+
+      <!-- Dynamic Greeting & Editable Profile -->
+      <section class="greeting-row" aria-label="Greeting">
+        <span id="greeting-prefix">Good evening,</span>
+        <button id="user-name-btn" class="name-trigger" type="button" title="Click to edit your name">
+          <span id="user-name-text">Traveler</span>
+          <svg class="name-edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <input id="user-name-input" class="name-inline-input" type="text" maxlength="32" hidden aria-label="Your name" />
+      </section>
+
+      <!-- Multi-Engine Quick Search -->
+      <section class="search-wrapper" aria-label="Web Search">
+        <form id="search-form" class="search-bar" autocomplete="off">
+          <button id="engine-select-btn" class="engine-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span id="engine-current-icon"></span>
+            <span id="engine-current-name">Google</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <input id="search-input" class="search-input" type="search" placeholder="Search with Google…" aria-label="Search query" />
+          <span class="search-kbd-hint" aria-hidden="true">/</span>
+          <button class="search-submit-btn" type="submit" title="Search (Enter — Ctrl+Enter for new tab)" aria-label="Submit search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </form>
+        <div id="engine-dropdown" class="glass-panel engine-dropdown" role="listbox" aria-label="Choose search engine"></div>
+      </section>
+
+      <!-- Primary Daily Focus Tracker -->
+      <section class="focus-section" aria-label="Primary Daily Focus">
+        <div id="focus-prompt-wrap" class="focus-prompt-wrap">
+          <label for="focus-input" class="focus-prompt-label">What is your main focus for today?</label>
+          <input id="focus-input" class="focus-input" type="text" maxlength="120" placeholder="Type your main goal and press Enter…" />
+        </div>
+        <div id="focus-active-wrap" class="focus-active-wrap" hidden>
+          <span id="focus-eyebrow" class="focus-eyebrow">Today's Focus</span>
+          <div class="focus-row">
+            <button id="focus-check-btn" class="focus-check-btn" type="button" role="checkbox" aria-checked="false" aria-label="Toggle daily focus completion">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <span id="focus-goal-text" class="focus-goal-text" title="Double-click to edit"></span>
+            <input id="focus-edit-input" class="focus-goal-edit-input" type="text" maxlength="120" hidden aria-label="Edit daily focus" />
+            <div class="focus-actions">
+              <button id="focus-edit-btn" class="focus-mini-btn" type="button" title="Edit focus" aria-label="Edit focus">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button id="focus-clear-btn" class="focus-mini-btn danger" type="button" title="Clear daily focus" aria-label="Clear daily focus">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Custom Bookmark Shortcut Grid -->
+      <section class="bookmarks-section" aria-label="Quick Bookmark Shortcuts">
+        <div id="bookmarks-grid" class="bookmarks-grid"></div>
+      </section>
+    </main>
+
+    <!-- BOTTOM BAR -->
+    <footer class="bottom-bar">
+      <!-- Bottom Left: Scratchpad Toggle -->
+      <div>
+        <button id="notes-toggle" class="glass-pill glass-pill-interactive corner-toggle-btn" type="button" title="Toggle Quick Scratchpad (N)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/></svg>
+          <span>Notes</span>
+          <span id="notes-badge" class="corner-badge" hidden>●</span>
+        </button>
+      </div>
+
+      <!-- Bottom Center: Inspirational Quote Generator -->
+      <div class="quote-box" aria-label="Inspirational Quote">
+        <p id="quote-text" class="quote-text">“Loading inspiration…”</p>
+        <div class="quote-meta-row">
+          <span id="quote-author" class="quote-author"></span>
+          <div class="quote-actions">
+            <button id="quote-refresh-btn" class="quote-action-btn spin" type="button" title="New quote" aria-label="New quote">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
+            <button id="quote-copy-btn" class="quote-action-btn" type="button" title="Copy quote" aria-label="Copy quote">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Right: Tasks Toggle -->
+      <div style="justify-self: end;">
+        <button id="todo-toggle" class="glass-pill glass-pill-interactive corner-toggle-btn" type="button" title="Toggle To-Do List (T)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Tasks</span>
+          <span id="todo-badge" class="corner-badge">0/0</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============================================================
+       SLIDE-OUT STICKY SCRATCHPAD DRAWER (BOTTOM LEFT)
+       ============================================================ -->
+  <aside id="notes-drawer" class="glass-panel drawer drawer-left drawer-notes" data-tint="slate" aria-label="Quick Scratchpad">
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <span class="drawer-title">Quick Scratchpad</span>
+      </div>
+      <div class="drawer-header-actions">
+        <div class="tint-dots" role="group" aria-label="Note color theme">
+          <button class="tint-dot" data-set-tint="slate" style="background:#1e293b" title="Frosted Slate" aria-label="Frosted Slate"></button>
+          <button class="tint-dot" data-set-tint="amber" style="background:#92400e" title="Warm Amber" aria-label="Warm Amber"></button>
+          <button class="tint-dot" data-set-tint="sage" style="background:#065f46" title="Sage Mint" aria-label="Sage Mint"></button>
+          <button class="tint-dot" data-set-tint="plum" style="background:#581c87" title="Soft Plum" aria-label="Soft Plum"></button>
+        </div>
+        <button id="notes-copy-btn" class="icon-btn" style="width:28px;height:28px" type="button" title="Copy notes" aria-label="Copy notes">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <button id="notes-download-btn" class="icon-btn" style="width:28px;height:28px" type="button" title="Download as .txt" aria-label="Download notes">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button id="notes-close-btn" class="icon-btn" style="width:28px;height:28px" type="button" title="Close" aria-label="Close scratchpad">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="notes-selector-bar">
+      <div class="notes-dropdown-wrap">
+        <button id="notes-dropdown-btn" class="notes-dropdown-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Switch notes">
+          <span id="notes-active-dot" class="note-list-dot"></span>
+          <span id="notes-active-title" class="notes-active-title">Note 1</span>
+          <span id="notes-count-pill" class="notes-count-pill">1</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <input id="notes-rename-input" class="notes-rename-input" type="text" maxlength="28" hidden aria-label="Rename note" />
+        <div id="notes-dropdown-list" class="glass-panel notes-dropdown-list" role="listbox" aria-label="All notes"></div>
+      </div>
+      <button id="notes-rename-btn" class="icon-btn" style="width:26px;height:26px" type="button" title="Rename active note" aria-label="Rename note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+      <button id="notes-new-btn" class="note-new-btn" type="button" title="Create new note" aria-label="New note">+</button>
+    </div>
+    <textarea id="notes-textarea" class="notes-textarea" placeholder="Jot down ideas, meeting notes, links, or quick reminders…"></textarea>
+    <div class="notes-footer">
+      <span id="notes-stats">0 words · 0 chars</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="notes-save-status">Saved locally</span>
+        <button id="notes-clear-btn" class="notes-clear-btn" type="button">Clear</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       SLIDE-OUT TASK & TO-DO DRAWER (BOTTOM RIGHT)
+       ============================================================ -->
+  <aside id="todo-drawer" class="glass-panel drawer drawer-right" aria-label="Task List">
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <span class="drawer-title">Tasks</span>
+        <span id="todo-drawer-count" class="corner-badge">0/0</span>
+      </div>
+      <div class="drawer-header-actions">
+        <button id="todo-close-btn" class="icon-btn" style="width:28px;height:28px" type="button" title="Close" aria-label="Close tasks">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="todo-progress-wrap">
+      <div class="todo-progress-meta">
+        <span id="todo-progress-label">0 of 0 completed</span>
+        <span id="todo-progress-pct">0%</span>
+      </div>
+      <div class="todo-progress-bar">
+        <div id="todo-progress-fill" class="todo-progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="todo-filters">
+      <div class="todo-filter-tabs" role="tablist" aria-label="Filter tasks">
+        <button class="filter-tab is-active" data-filter="all" role="tab" type="button">All</button>
+        <button class="filter-tab" data-filter="today" role="tab" type="button">Today</button>
+        <button class="filter-tab" data-filter="tomorrow" role="tab" type="button">Tomorrow</button>
+        <button class="filter-tab" data-filter="pending" role="tab" type="button">Pending</button>
+        <button class="filter-tab" data-filter="archive" role="tab" type="button">Archive</button>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button id="todo-archive-done-btn" class="clear-done-btn" type="button" title="Move completed tasks to Archive">Archive done</button>
+        <button id="todo-clear-done-btn" class="clear-done-btn" type="button">Clear done</button>
+      </div>
+    </div>
+
+    <ul id="todo-list" class="todo-list"></ul>
+
+    <form id="todo-add-form" class="todo-add-form" autocomplete="off">
+      <div class="todo-schedule-bar">
+        <div class="todo-due-pills" id="todo-due-pills" role="group" aria-label="Task due schedule">
+          <button type="button" class="todo-due-pill is-active" data-due="today">Today</button>
+          <button type="button" class="todo-due-pill" data-due="tomorrow">Tomorrow</button>
+          <button type="button" class="todo-due-pill" data-due="pending">Pending</button>
+          <button type="button" class="todo-due-pill" data-due="custom">Date</button>
+        </div>
+        <input id="todo-date-input" class="todo-date-input" type="date" hidden aria-label="Custom due date" />
+      </div>
+      <div class="todo-add-row">
+        <input id="todo-add-input" class="todo-add-input" type="text" maxlength="160" placeholder="Add a new task…" aria-label="New task" />
+        <button class="todo-add-submit" type="submit" title="Add task" aria-label="Add task">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- ============================================================
+       BACKGROUND STUDIO POPOVER (TOP LEFT)
+       ============================================================ -->
+  <section id="bg-popover" class="glass-panel popover popover-left" aria-label="Background Studio">
+    <div class="popover-head">
+      <span class="popover-title">Background Studio</span>
+      <button id="bg-close-btn" class="icon-btn" style="width:28px;height:28px" type="button" aria-label="Close Background Studio">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div>
+      <div class="section-label">Modern Gradients (6)</div>
+      <div id="bg-gradients-grid" class="bg-grid"></div>
+    </div>
+
+    <div>
+      <div class="section-label">HD Scenic Photography (6)</div>
+      <div id="bg-photos-grid" class="bg-grid"></div>
+    </div>
+
+    <div class="bg-controls-group">
+      <div class="section-label" style="margin-bottom:0">Custom Image</div>
+      <div class="custom-bg-row">
+        <input id="custom-bg-url" class="field-input" type="url" placeholder="Paste image URL (https://…)" />
+        <button id="custom-bg-apply" class="btn-subtle" type="button">Apply</button>
+      </div>
+      <div class="control-row">
+        <span>Or pick a local wallpaper</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="custom-bg-reset" class="btn-subtle" type="button" title="Reset custom background">Reset</button>
+          <label class="btn-subtle" style="cursor:pointer;">
+            Upload Image
+            <input id="custom-bg-file" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span>Overlay Scrim</span>
+        <div class="seg-group" id="scrim-seg">
+          <button class="seg-btn" data-scrim="0.24" type="button">Light</button>
+          <button class="seg-btn is-active" data-scrim="0.46" type="button">Balanced</button>
+          <button class="seg-btn" data-scrim="0.66" type="button">Deep</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span>Photo Blur</span>
+        <div class="seg-group" id="blur-seg">
+          <button class="seg-btn is-active" data-blur="0px" type="button">Crisp</button>
+          <button class="seg-btn" data-blur="6px" type="button">Soft</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span>Auto-Cycle</span>
+        <div class="seg-group" id="rotate-seg">
+          <button class="seg-btn is-active" data-rotate="off" type="button">Locked</button>
+          <button class="seg-btn" data-rotate="daily" type="button">Daily</button>
+          <button class="seg-btn" data-rotate="tab" type="button">Every Tab</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PRAYER TIMES & NEXT PRAYER COUNTDOWN POPOVER (TOP RIGHT)
+       ============================================================ -->
+  <section id="prayer-popover" class="glass-panel popover popover-right" aria-label="Prayer Times">
+    <div class="popover-head">
+      <div>
+        <div class="popover-title">Prayer Times</div>
+        <div id="prayer-hijri" class="prayer-hijri">Loading Hijri date…</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button id="prayer-refresh-btn" class="icon-btn" style="width:28px;height:28px" type="button" title="Refresh prayer times" aria-label="Refresh prayer times">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+        <button id="prayer-close-btn" class="icon-btn" style="width:28px;height:28px" type="button" aria-label="Close Prayer Times">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="prayer-hero">
+      <div>
+        <div class="prayer-hero-label">Next Prayer</div>
+        <div id="prayer-hero-name" class="prayer-hero-name">--</div>
+        <div id="prayer-hero-time" class="prayer-hero-time">--:--</div>
+      </div>
+      <div id="prayer-hero-countdown" class="prayer-hero-countdown">--:--:--</div>
+    </div>
+
+    <div class="prayer-tracker-wrap">
+      <div class="todo-progress-meta">
+        <span id="prayer-tracker-label">Daily Prayers: 0/5</span>
+        <span id="prayer-streak-badge" class="prayer-streak-badge">🔥 0</span>
+      </div>
+      <div class="todo-progress-bar">
+        <div id="prayer-tracker-fill" class="todo-progress-fill" style="background:linear-gradient(90deg,#fbbf24,#4ade80);"></div>
+      </div>
+    </div>
+
+    <ul id="prayer-list" class="prayer-list"></ul>
+
+    <div id="qibla-card" class="qibla-card">
+      <div>
+        <div class="prayer-hero-label" data-i18n="qiblaLabel">Qibla Direction</div>
+        <div id="qibla-deg-text" class="qibla-deg-text">--°</div>
+      </div>
+      <div class="qibla-compass" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="44" height="44">
+          <circle cx="24" cy="24" r="20" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+          <text x="24" y="10" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="6" font-weight="700">N</text>
+          <g id="qibla-needle" transform="rotate(0 24 24)">
+            <polygon points="24,7 28,24 24,21 20,24" fill="#fde68a"/>
+            <polygon points="24,41 28,24 24,27 20,24" fill="rgba(255,255,255,0.28)"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="bg-controls-group">
+      <div class="control-row">
+        <span style="font-size:0.75rem;" data-i18n="locationLabel">Location</span>
+        <span id="prayer-city" class="prayer-city-label">Set in Weather</span>
+      </div>
+      <div class="field-group">
+        <label for="prayer-method-select" class="field-label" data-i18n="calcMethod">Calculation Method</label>
+        <select id="prayer-method-select" class="prayer-method-select">
+          <option value="5">Egyptian General Authority</option>
+          <option value="3">Muslim World League</option>
+          <option value="4">Umm Al-Qura (Makkah)</option>
+          <option value="2">ISNA (North America)</option>
+          <option value="1">Univ. of Islamic Sciences, Karachi</option>
+          <option value="13">Diyanet (Turkey)</option>
+          <option value="8">Gulf Region</option>
+          <option value="9">Kuwait</option>
+          <option value="10">Qatar</option>
+          <option value="15">Moonsighting Committee</option>
+        </select>
+      </div>
+      <div class="pomo-grid-2">
+        <div class="field-group">
+          <label for="prayer-pre-select" class="field-label" data-i18n="preReminder">Pre-Adhan Alert</label>
+          <select id="prayer-pre-select" class="prayer-method-select">
+            <option value="0">Off</option>
+            <option value="5">5 min before</option>
+            <option value="10">10 min before</option>
+            <option value="15">15 min before</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="prayer-adhan-preset" class="field-label" data-i18n="adhanVoice">Adhan Voice</label>
+          <select id="prayer-adhan-preset" class="prayer-method-select">
+            <option value="makkah1">Adhan 1 (Classic)</option>
+            <option value="makkah2">Adhan 2 (Calm)</option>
+            <option value="custom">Custom URL</option>
+          </select>
+        </div>
+      </div>
+      <input id="prayer-custom-url" class="field-input" type="url" placeholder="https://…/adhan.mp3" hidden />
+      <div class="control-row">
+        <span style="font-size:0.74rem;" data-i18n="adhanVol">Volume</span>
+        <div style="display:flex;align-items:center;gap:8px;flex:1;max-width:170px;">
+          <input id="prayer-volume-slider" type="range" min="10" max="100" value="90" style="flex:1;" />
+          <span id="prayer-volume-val" style="font-family:var(--font-mono);font-size:0.72rem;min-width:30px;text-align:right;">90%</span>
+        </div>
+      </div>
+      <label class="control-row" style="cursor:pointer;">
+        <span data-i18n="adhanAuto">تشغيل الأذان وقت الصلاة</span>
+        <span class="toggle-switch">
+          <input id="prayer-adhan-toggle" type="checkbox" checked />
+          <span class="toggle-slider"></span>
+        </span>
+      </label>
+      <div class="control-row">
+        <button id="prayer-adhan-test-btn" class="btn-subtle" type="button" style="flex:1;">تجربة الأذان</button>
+        <button id="prayer-adhan-stop-btn" class="btn-subtle" type="button" hidden>إيقاف</button>
+      </div>
+      <label class="control-row" style="cursor:pointer;">
+        <span data-i18n="duaAuto">أدعية وأذكار تلقائية</span>
+        <span class="toggle-switch">
+          <input id="prayer-dua-toggle" type="checkbox" checked />
+          <span class="toggle-slider"></span>
+        </span>
+      </label>
+      <div class="pomo-grid-3">
+        <div class="field-group">
+          <label for="dua-category-select" class="field-label" data-i18n="duaCat">Category</label>
+          <select id="dua-category-select" class="prayer-method-select">
+            <option value="all">الكل</option>
+            <option value="morning">الصباح</option>
+            <option value="evening">المساء</option>
+            <option value="general">أدعية</option>
+            <option value="tasbih">تسبيح</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="dua-interval-select" class="field-label" data-i18n="duaEvery">Every</label>
+          <select id="dua-interval-select" class="prayer-method-select">
+            <option value="15">15m</option>
+            <option value="30">30m</option>
+            <option value="60">60m</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="dua-duration-select" class="field-label" data-i18n="duaDur">Show</label>
+          <select id="dua-duration-select" class="prayer-method-select">
+            <option value="30">30s</option>
+            <option value="60">60s</option>
+            <option value="120">2m</option>
+          </select>
+        </div>
+      </div>
+      <button id="prayer-dua-now-btn" class="btn-subtle" type="button" style="width:100%;">عرض دعاء الآن</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       WEATHER & LOCATION POPOVER (TOP RIGHT)
+       ============================================================ -->
+  <section id="weather-popover" class="glass-panel popover popover-right" aria-label="Weather Details">
+    <div class="popover-head">
+      <span class="popover-title">Weather & Location</span>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <div class="seg-group" id="temp-unit-seg">
+          <button class="seg-btn is-active" data-unit="C" type="button">°C</button>
+          <button class="seg-btn" data-unit="F" type="button">°F</button>
+        </div>
+        <button id="weather-refresh-btn" class="icon-btn" style="width:28px;height:28px" type="button" title="Refresh weather" aria-label="Refresh weather">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+        <button id="weather-close-btn" class="icon-btn" style="width:28px;height:28px" type="button" aria-label="Close Weather">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="weather-hero">
+      <div>
+        <div id="w-detail-city" style="font-weight:700;font-size:0.98rem;">Locating…</div>
+        <div id="w-detail-desc" style="font-size:0.78rem;color:var(--text-secondary);">Fetching Open-Meteo…</div>
+        <div id="w-high-low" style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">H: --° · L: --°</div>
+      </div>
+      <div id="w-detail-temp" class="weather-hero-temp">--°</div>
+    </div>
+
+    <div class="weather-metrics">
+      <div class="metric-box">
+        <div id="w-feels" class="metric-val">--°</div>
+        <div class="metric-lbl" data-i18n="feelsLike">Feels Like</div>
+      </div>
+      <div class="metric-box">
+        <div id="w-humidity" class="metric-val">--%</div>
+        <div class="metric-lbl" data-i18n="humidity">Humidity</div>
+      </div>
+      <div class="metric-box">
+        <div id="w-wind" class="metric-val">-- km/h</div>
+        <div class="metric-lbl" data-i18n="wind">Wind</div>
+      </div>
+    </div>
+
+    <div id="w-hourly-strip" class="w-hourly-strip"></div>
+
+    <div class="bg-controls-group">
+      <div class="control-row">
+        <span style="font-size:0.75rem;">Change Location</span>
+        <button id="weather-geo-btn" class="btn-subtle" type="button" style="padding:5px 9px;font-size:0.74rem;">Use Auto GPS</button>
+      </div>
+      <form id="city-search-form" class="custom-bg-row">
+        <input id="city-search-input" class="field-input" type="text" placeholder="Search city (e.g. Tokyo, London)…" />
+        <button class="btn-subtle" type="submit">Find</button>
+      </form>
+      <div id="city-results" class="city-results"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       POMODORO SETTINGS & WORK DIVIDER POPOVER
+       ============================================================ -->
+  <section id="pomo-popover" class="glass-panel popover popover-center" aria-label="Pomodoro Settings">
+    <div class="popover-head">
+      <span class="popover-title">Pomodoro Settings</span>
+      <button id="pomo-settings-close" class="icon-btn" style="width:28px;height:28px" type="button" aria-label="Close Pomodoro Settings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="pomo-preset-row" role="group" aria-label="Timer presets">
+      <button type="button" class="pomo-preset-btn" data-focus="25" data-short="5" data-long="15">25 / 5 Classic</button>
+      <button type="button" class="pomo-preset-btn" data-focus="50" data-short="10" data-long="20">50 / 10 Deep</button>
+      <button type="button" class="pomo-preset-btn" data-focus="90" data-short="15" data-long="30">90 / 15 Ultra</button>
+    </div>
+
+    <div class="pomo-grid-3">
+      <div class="field-group">
+        <label for="pomo-focus-min" class="field-label">Work (min)</label>
+        <input id="pomo-focus-min" class="field-input" type="number" min="1" max="180" value="25" />
+      </div>
+      <div class="field-group">
+        <label for="pomo-short-min" class="field-label">Short Break</label>
+        <input id="pomo-short-min" class="field-input" type="number" min="1" max="60" value="5" />
+      </div>
+      <div class="field-group">
+        <label for="pomo-long-min" class="field-label">Long Break</label>
+        <input id="pomo-long-min" class="field-input" type="number" min="1" max="90" value="15" />
+      </div>
+    </div>
+
+    <div class="bg-controls-group">
+      <div class="section-label" style="margin-bottom:0">Pomodoro Limit &amp; Work Divider</div>
+      <div class="pomo-grid-2">
+        <div class="field-group">
+          <label for="pomo-target-count" class="field-label">Stop after (0 = ∞)</label>
+          <input id="pomo-target-count" class="field-input" type="number" min="0" max="24" value="4" />
+        </div>
+        <div class="field-group">
+          <label for="pomo-total-work" class="field-label">Total Work (min)</label>
+          <input id="pomo-total-work" class="field-input" type="number" min="5" max="720" value="100" />
+        </div>
+      </div>
+      <div class="control-row">
+        <span id="pomo-divide-preview" style="font-size:0.75rem;color:var(--text-muted);">100 min ÷ 4 = 25 min each</span>
+        <button id="pomo-divide-btn" class="btn-subtle" type="button">Divide &amp; Apply</button>
+      </div>
+    </div>
+
+    <div class="bg-controls-group">
+      <label class="control-row" style="cursor:pointer;">
+        <span>Auto-start break after work</span>
+        <span class="toggle-switch">
+          <input id="pomo-auto-break" type="checkbox" />
+          <span class="toggle-slider"></span>
+        </span>
+      </label>
+      <label class="control-row" style="cursor:pointer;">
+        <span>Auto-start work after break</span>
+        <span class="toggle-switch">
+          <input id="pomo-auto-focus" type="checkbox" />
+          <span class="toggle-slider"></span>
+        </span>
+      </label>
+    </div>
+
+    <div class="bg-controls-group">
+      <div class="section-label" style="margin-bottom:0" data-i18n="weeklyFocus">Last 7 Days Focus</div>
+      <div id="pomo-history-chart" class="pomo-history-chart"></div>
+    </div>
+
+    <div class="modal-footer" style="margin-top:0;">
+      <button id="pomo-reset-stats-btn" class="btn-subtle" type="button">Reset Count</button>
+      <button id="pomo-save-settings-btn" class="btn-accent" type="button">Apply Times</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       BOOKMARK MODAL (ADD / EDIT)
+       ============================================================ -->
+  <div id="bookmark-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bm-modal-title">
+    <div class="glass-panel modal-card">
+      <div class="popover-head">
+        <span id="bm-modal-title" class="popover-title">Add Shortcut</span>
+        <button id="bm-close-btn" class="icon-btn" style="width:28px;height:28px" type="button" aria-label="Close modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="bm-form" class="modal-form">
+        <div class="field-group">
+          <label for="bm-title-input" class="field-label">Name</label>
+          <input id="bm-title-input" class="field-input" type="text" maxlength="24" placeholder="e.g. Linear" required />
+        </div>
+        <div class="field-group">
+          <label for="bm-url-input" class="field-label">URL</label>
+          <input id="bm-url-input" class="field-input" type="text" placeholder="e.g. https://linear.app" required />
+        </div>
+        <div class="modal-footer">
+          <button id="bm-restore-btn" class="btn-subtle" type="button">Restore Defaults</button>
+          <div style="display:flex;gap:8px;">
+            <button id="bm-cancel-btn" class="btn-subtle" type="button">Cancel</button>
+            <button class="btn-accent" type="submit">Save Shortcut</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       BRAVE / CHROMIUM SETUP MODAL
+       ============================================================ -->
+  <div id="setup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
+    <div class="glass-panel modal-card" style="width:min(490px,100%);">
+      <div class="popover-head">
+        <span id="setup-modal-title" class="popover-title">Set as Brave / Chromium Home &amp; New Tab</span>
+        <button id="setup-close-btn" class="icon-btn" style="width:28px;height:28px" type="button" aria-label="Close modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="setup-steps">
+        <div><strong>1. Load as Brave / Chromium Extension (Recommended):</strong> Open <span class="setup-code">brave://extensions</span>, enable <em>Developer mode</em>, click <em>Load unpacked</em>, and select this project folder. Every new tab opens Daymark cleanly with background Pomodoro badge, Adhan, and adhkar reminders — and zero browser bottom bar!</div>
+        <div><strong>2. Toolbar Quick Controls:</strong> Pin the <strong>Daymark</strong> icon in your browser toolbar to start/pause Pomodoro, switch Minimal/Full Focus mode, see the live countdown badge on the icon, and stop the Adhan from any tab.</div>
+        <div><strong>3. Optional Direct URL (Homepage / Startup):</strong></div>
+        <div class="url-copy-box">
+          <input id="setup-url-input" class="field-input" type="text" readonly />
+          <button id="setup-copy-btn" class="btn-accent" type="button" style="white-space:nowrap;">Copy URL</button>
+        </div>
+        <div class="bg-controls-group" style="margin-top:4px;">
+          <div class="section-label" style="margin-bottom:0" data-i18n="backupTitle">Backup &amp; Restore</div>
+          <div class="control-row">
+            <span style="font-size:0.76rem;" data-i18n="backupDesc">Export or import all tasks, notes, bookmarks &amp; settings.</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="backup-export-btn" class="btn-subtle" type="button" style="flex:1;">Export JSON</button>
+            <label class="btn-subtle" style="flex:1;text-align:center;cursor:pointer;">
+              Import JSON
+              <input id="backup-import-file" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+        </div>
+        <div style="color:var(--text-muted);font-size:0.76rem;">Keyboard shortcuts: <strong>Ctrl+K</strong> Commands · <strong>/</strong> Search · <strong>T</strong> Tasks · <strong>N</strong> Notes · <strong>P</strong> Pomodoro · <strong>Z</strong> Minimal Zen · <strong>Shift+Z</strong> Full Zen · <strong>Esc</strong> Close</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       COMMAND PALETTE (CTRL+K / CMD+K)
+       ============================================================ -->
+  <div id="cmd-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="glass-panel cmd-card">
+      <div class="cmd-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="cmd-input" class="cmd-input" type="text" placeholder="Type a command, bookmark, task, or note…" autocomplete="off" />
+        <span class="search-kbd-hint">Esc</span>
+      </div>
+      <ul id="cmd-results" class="cmd-results" role="listbox"></ul>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Dua / Dhikr Reminder Banner -->
+  <div id="dua-banner" class="glass-panel dua-banner" dir="rtl" role="status" aria-live="polite">
+    <div class="dua-banner-head">
+      <span class="dua-banner-badge">ذكر ودعاء</span>
+      <button id="dua-close-btn" class="icon-btn" style="width:24px;height:24px" type="button" aria-label="إغلاق">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p id="dua-banner-text" class="dua-banner-text"></p>
+  </div>
+
+  <script src="shared-data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
